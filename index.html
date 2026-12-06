@@ -59,6 +59,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
 #cur.drag{width:96px;height:96px}#cur.drag span{opacity:1}
 #cur.grab{width:76px;height:76px;background:var(--ink)}
 #cur.link{width:44px;height:44px;background:transparent;border:2px solid var(--blue)}
+@media (hover:hover) and (pointer:fine){html,body,a,button,input,textarea,label,canvas,.key{cursor:none!important}}
 @media (hover:none),(pointer:coarse){#cur{display:none}}
 </style>
 <div id="cur" aria-hidden="true"><span id="curt">ARRASTE</span></div>
@@ -68,7 +69,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
 .bar{position:fixed;left:0;right:0;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,3vw,36px);pointer-events:none}
 .bar>*{pointer-events:auto}
 .logo{font-weight:700;font-size:1.25rem;letter-spacing:-.04em;display:flex;align-items:center}
-.logo span{margin-right:8px;display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:var(--ink);color:var(--paper);font-size:.95rem}
+.logo span img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.1);transition:filter .4s}.logo:hover span img{filter:none}.logo span{overflow:hidden;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--blue);margin-right:8px;display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:var(--ink);color:var(--paper);font-size:.95rem}
 .logo em{font-style:normal;color:var(--blue)}
 .now{font:500 .78rem "IBM Plex Mono",monospace;color:var(--mut);display:flex;gap:16px;align-items:center}
 .now b{color:var(--ink);font-weight:600}
@@ -86,7 +87,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
 .hint i{display:inline-block;font-style:normal;animation:nudge 1.6s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateX(6px)}}
 </style>
-<header class="bar"><a href="#" class="logo" data-go="0"><span>ST</span>south<em>.</em>telly</a>
+<header class="bar"><a href="#" class="logo" data-go="0"><span><img id="logoimg" alt="" width="36" height="36" draggable="false"></span>south<em>.</em>telly</a>
   <p class="now"><span class="dot"></span><span>online · <b id="clock">--:--</b></span><span id="secname">01 Início</span></p>
   <button class="btn blue" data-go="6">Contato <i>↗</i></button></header>
 <nav class="rail" aria-label="Seções"><div class="ticks" id="ticks"><span class="fill" id="fill"></span></div><p class="hint">arraste <i>→</i></p></nav>
@@ -349,6 +350,7 @@ const root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion:r
 const pageMQ=matchMedia('(max-width:860px),(max-aspect-ratio:4/5)');
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 $('#y').textContent=new Date().getFullYear();
+$('#logoimg').src=$('.photo img').src;
 
 /* relógio */
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,15000);
