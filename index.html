@@ -172,15 +172,28 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
 .plist button em{font:500 .7rem "IBM Plex Mono",monospace;font-style:normal;opacity:.7;margin-left:auto;white-space:nowrap}
 .ptoggle{grid-column:1/-1;font:600 .64rem "IBM Plex Mono",monospace;letter-spacing:.08em;color:var(--mut);text-align:left;padding:0 2px}
 .pnote{grid-column:1/-1;font:500 .6rem "IBM Plex Mono",monospace;color:var(--mut);display:none}.player.open .pnote{display:block}
+.pseek{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;font:500 .58rem "IBM Plex Mono",monospace;color:var(--mut)}
+.pseek input,.poptions input{width:100%;accent-color:var(--blue);cursor:pointer}
+.pseek input{height:14px}
+.poptions{grid-column:1/-1;display:flex;align-items:center;gap:9px;font:600 .58rem "IBM Plex Mono",monospace;color:var(--mut)}
+.poptions #prepeat{border:1px solid var(--line);border-radius:99px;padding:4px 8px;font:600 .58rem "IBM Plex Mono",monospace}
+.poptions #prepeat[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.poptions label{margin-left:auto}
+.poptions input{max-width:90px}
+#paudio{display:none}
+
 @media (max-width:860px),(max-aspect-ratio:4/5){.player{position:relative;right:auto;bottom:auto;width:100%;margin-top:28px}}
 </style>
 <div class="player" id="player" aria-label="Playlist do South">
   <div class="vinyl" aria-hidden="true"></div>
   <div class="pinfo"><small><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="pstat">PLAYLIST DO SOUTH</span></small><b id="ptitle"></b><span class="art" id="partist"></span></div>
-  <div class="pctl"><button id="pprev" aria-label="Faixa anterior">◀</button><button class="pp" id="pplay" aria-label="Ouvir no Spotify">▶</button><button id="pnext" aria-label="Próxima faixa">▶▶</button></div>
+  <div class="pctl"><button id="pprev" aria-label="Faixa anterior">◀</button><button class="pp" id="pplay" aria-label="Reproduzir">▶</button><button id="pnext" aria-label="Próxima faixa">▶▶</button></div>
+  <div class="pseek"><span id="ptime">0:00</span><input id="pbar" type="range" min="0" max="1000" value="0" aria-label="Progresso da música"><span id="pduration">0:00</span></div>
+  <div class="poptions"><button id="prepeat" type="button" aria-pressed="false">↻ repetir</button><label for="pvolume">VOL</label><input id="pvolume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume"></div>
   <button class="ptoggle" id="ptog" aria-expanded="false">≡ ver playlist (<span id="pcount"></span>)</button>
   <ul class="plist" id="plist"></ul>
-  <p class="pnote">▶ abre a faixa no Spotify, em outra aba</p>
+  <p class="pnote">MP3 local · a música só começa quando você apertar play</p>
+  <audio id="paudio" preload="metadata"></audio>
 </div>
 <div class="marq" aria-hidden="true"><div><span>JavaScript</span><span>✦</span><span>Node.js</span><span>✦</span><span>React</span><span>✦</span><span>Discord.js</span><span>✦</span><span>TypeScript</span><span>✦</span><span>APIs</span><span>✦</span><span>JavaScript</span><span>✦</span><span>Node.js</span><span>✦</span><span>React</span><span>✦</span><span>Discord.js</span><span>✦</span><span>TypeScript</span><span>✦</span><span>APIs</span><span>✦</span></div></div>
 </section>
@@ -441,16 +454,86 @@ function curState(){const t=over||document.body;const link=t.closest&&t.closest(
 const stage=$('#stage');addEventListener('pointermove',e=>{if(cur!==0||pageMQ.matches||reduce)return;const nx=e.clientX/innerWidth-.5,ny=e.clientY/innerHeight-.5;stage.style.transform=`translate(${nx*18}px,${ny*18}px) rotate(${nx*4}deg)`},{passive:true});
 
 
-/* ---------- player ---------- */
-const tracks=[['Feet Don\'t Fail Me Now','Joy Crookes'],['Love Me Again','John Newman'],['Earrings','Malcolm Todd'],['A New Kind of Love','Frou Frou'],['Shut up My Moms Calling','Hotel Ugly'],['Sweater Weather','The Neighbourhood'],['Little Dark Age','MGMT'],['Heat Waves','Glass Animals']];
-let ti=0;const pl=$('#player'),plist=$('#plist');$('#pcount').textContent=tracks.length;
-tracks.forEach((t,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.dataset.t=i;b.textContent=t[0];const em=document.createElement('em');em.textContent=t[1];b.appendChild(em);li.appendChild(b);plist.appendChild(li)});
-function showTrack(i){ti=(i+tracks.length)%tracks.length;$('#ptitle').textContent=tracks[ti][0];$('#partist').textContent=tracks[ti][1];
-  [...plist.querySelectorAll('button')].forEach((b,j)=>b.setAttribute('aria-current',j===ti));$('#pstat').textContent=String(ti+1).padStart(2,'0')+' / '+String(tracks.length).padStart(2,'0')}
-function openTrack(){const t=tracks[ti];window.open('https://open.spotify.com/search/'+encodeURIComponent(t[0]+' '+t[1]),'_blank','noopener');pl.classList.add('on');$('#pstat').textContent='ABERTO NO SPOTIFY ↗'}
-$('#pprev').onclick=()=>{showTrack(ti-1);pl.classList.remove('on')};$('#pnext').onclick=()=>{showTrack(ti+1);pl.classList.remove('on')};$('#pplay').onclick=openTrack;
-$('#ptog').onclick=()=>{const o=pl.classList.toggle('open');$('#ptog').setAttribute('aria-expanded',o)};
-plist.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){showTrack(+b.dataset.t);openTrack()}});showTrack(0);
+/* ---------- player MP3 ---------- */
+const tracks=[
+  {title:'Feet Don\'t Fail Me Now',artist:'Joy Crookes',src:'assets/feet-dont-fail-me-now.mp3'},
+  {title:'Love Me Again',artist:'John Newman',src:'assets/love-me-again.mp3'},
+  {title:'Earrings',artist:'Malcolm Todd',src:'assets/earrings.mp3'}
+];
+let ti=0;
+const pl=$('#player'),plist=$('#plist'),audio=$('#paudio'),playBtn=$('#pplay');
+const seek=$('#pbar'),volume=$('#pvolume'),repeatBtn=$('#prepeat');
+$('#pcount').textContent=tracks.length;
+const fmtTime=s=>{if(!Number.isFinite(s))return '0:00';const m=Math.floor(s/60),sec=Math.floor(s%60);return m+':'+String(sec).padStart(2,'0')};
+tracks.forEach((t,i)=>{
+  const li=document.createElement('li'),b=document.createElement('button');
+  b.dataset.t=i;b.textContent=t.title;
+  const em=document.createElement('em');em.textContent=t.artist;
+  b.appendChild(em);li.appendChild(b);plist.appendChild(li);
+});
+function updatePlayState(){
+  const playing=!audio.paused;
+  pl.classList.toggle('on',playing);
+  playBtn.textContent=playing?'Ⅱ':'▶';
+  playBtn.setAttribute('aria-label',playing?'Pausar':'Reproduzir');
+}
+function showTrack(i,load=true){
+  ti=(i+tracks.length)%tracks.length;
+  const t=tracks[ti];
+  $('#ptitle').textContent=t.title;
+  $('#partist').textContent=t.artist;
+  [...plist.querySelectorAll('button')].forEach((b,j)=>b.setAttribute('aria-current',j===ti));
+  $('#pstat').textContent=String(ti+1).padStart(2,'0')+' / '+String(tracks.length).padStart(2,'0');
+  if(load){
+    audio.src=t.src;
+    audio.load();
+    seek.value=0;
+    $('#ptime').textContent='0:00';
+    $('#pduration').textContent='0:00';
+  }
+  updatePlayState();
+}
+async function playTrack(){
+  if(!audio.src)showTrack(ti);
+  try{await audio.play();updatePlayState();$('#pstat').textContent='TOCANDO AGORA'}
+  catch(err){$('#pstat').textContent='NÃO FOI POSSÍVEL TOCAR'}
+}
+function pauseTrack(){audio.pause();updatePlayState();$('#pstat').textContent='PAUSADO'}
+function togglePlay(){if(audio.paused)playTrack();else pauseTrack()}
+function changeTrack(i,autoplay=true){showTrack(i);if(autoplay)playTrack()}
+$('#pprev').onclick=()=>changeTrack(ti-1,!audio.paused);
+$('#pnext').onclick=()=>changeTrack(ti+1,true);
+playBtn.onclick=togglePlay;
+$('#ptog').onclick=()=>{
+  const o=pl.classList.toggle('open');
+  $('#ptog').setAttribute('aria-expanded',o);
+};
+plist.addEventListener('click',e=>{
+  const b=e.target.closest('[data-t]');
+  if(b)changeTrack(+b.dataset.t,true);
+});
+audio.addEventListener('loadedmetadata',()=>{
+  $('#pduration').textContent=fmtTime(audio.duration);
+});
+audio.addEventListener('timeupdate',()=>{
+  if(!Number.isFinite(audio.duration)||audio.duration<=0)return;
+  seek.value=Math.round(audio.currentTime/audio.duration*1000);
+  $('#ptime').textContent=fmtTime(audio.currentTime);
+});
+seek.addEventListener('input',()=>{
+  if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=(Number(seek.value)/1000)*audio.duration;
+});
+volume.addEventListener('input',()=>audio.volume=Number(volume.value));
+audio.volume=Number(volume.value);
+repeatBtn.onclick=()=>{
+  audio.loop=!audio.loop;
+  repeatBtn.setAttribute('aria-pressed',String(audio.loop));
+  $('#pstat').textContent=audio.loop?'REPETIR FAIXA ATIVO':String(ti+1).padStart(2,'0')+' / '+String(tracks.length).padStart(2,'0');
+};
+audio.addEventListener('play',updatePlayState);
+audio.addEventListener('pause',updatePlayState);
+audio.addEventListener('ended',()=>{if(!audio.loop)changeTrack(ti+1,true)});
+showTrack(0);
 /* ---------- números ---------- */
 let counted=false;function countUp(){if(counted)return;counted=true;$$('[data-count]').forEach(el=>{const end=+el.dataset.count;let v=0;const s=()=>{v=Math.min(end,v+1);el.textContent=v;if(v<end)setTimeout(s,60)};setTimeout(s,500)})}
 
