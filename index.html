@@ -56,8 +56,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
 <style>
 #cur{position:fixed;top:0;left:0;z-index:150;pointer-events:none;display:grid;place-items:center;width:14px;height:14px;border-radius:99px;background:var(--blue);color:#fff;font:600 .68rem "IBM Plex Mono",monospace;letter-spacing:.1em;white-space:nowrap;transition:width .3s var(--ease),height .3s var(--ease),background .3s}
 #cur span{opacity:0;transition:opacity .2s}
-#cur.drag{width:96px;height:96px}#cur.drag span{opacity:1}
-#cur.grab{width:76px;height:76px;background:var(--ink)}
+#cur.drag{width:58px;height:58px;font-size:.52rem;letter-spacing:.06em}#cur.drag span{opacity:1}
+#cur.grab{width:46px;height:46px;font-size:.52rem;background:var(--ink)}
 #cur.link{width:44px;height:44px;background:transparent;border:2px solid var(--blue)}
 @media (hover:hover) and (pointer:fine){html,body,a,button,input,textarea,label,canvas,.key{cursor:none!important}}
 @media (hover:none),(pointer:coarse){#cur{display:none}}
@@ -380,13 +380,14 @@ function loop(){if(!pageMQ.matches){const k=dragging?.35:.09;const nx=x+(tx-x)*(
   requestAnimationFrame(loop)}
 function canDrag(e){return !pageMQ.matches&&!e.target.closest('input,textarea,button,a,canvas,label,select,.key')}
 view.addEventListener('pointerdown',e=>{if(e.button!==0||!canDrag(e))return;dragging=true;moved=0;sx=lastX=e.clientX;st=tx;lastT=performance.now();vel=0;view.setPointerCapture(e.pointerId);root.classList.add('dragging');curState()});
-view.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-sx;moved=Math.max(moved,Math.abs(dx));let t=st-dx*1.15;
+view.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-sx;moved=Math.max(moved,Math.abs(dx));let t=st-dx*1.6;
   if(t<0)t*=.35;if(t>maxX())t=maxX()+(t-maxX())*.35;tx=t;const now=performance.now();vel=(e.clientX-lastX)/Math.max(1,now-lastT);lastX=e.clientX;lastT=now});
-const end=()=>{if(!dragging)return;dragging=false;root.classList.remove('dragging');let i=Math.round(tx/W);if(Math.abs(vel)>.45&&moved>30)i=vel<0?Math.ceil(st/W+.01):Math.floor(st/W-.01);go(i);curState()};
+const end=()=>{if(!dragging)return;dragging=false;root.classList.remove('dragging');const base=Math.round(st/W),dd=tx-st;let i=Math.round(tx/W);if(moved>40||Math.abs(vel)>.2)i=dd>0?Math.max(i,base+1):Math.min(i,base-1);go(i);curState()};
 view.addEventListener('pointerup',end);view.addEventListener('pointercancel',end);
 view.addEventListener('click',e=>{if(moved>6){e.preventDefault();e.stopPropagation();moved=0}},true);
-addEventListener('wheel',e=>{if(pageMQ.matches||loading)return;if(e.target.closest('textarea'))return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
-  tx=clamp(tx+d*1.1,0,maxX());clearTimeout(wheelT);wheelT=setTimeout(()=>go(Math.round(tx/W)),140)},{passive:true});
+let wAcc=0,wLock=0;addEventListener('wheel',e=>{if(pageMQ.matches||loading)return;if(e.target.closest('textarea'))return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+  const now=performance.now();clearTimeout(wheelT);wheelT=setTimeout(()=>wAcc=0,180);if(now<wLock)return;wAcc+=d;
+  if(Math.abs(wAcc)>=12){go(cur+(wAcc>0?1:-1));wAcc=0;wLock=now+650}},{passive:true});
 addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(snakeOn&&/^Arrow/.test(e.key))return;if(pageMQ.matches)return;
   if(['ArrowRight','ArrowDown','PageDown'].includes(e.key)){e.preventDefault();go(cur+1)}if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
   if(e.key==='Home')go(0);if(e.key==='End')go(N-1)});
