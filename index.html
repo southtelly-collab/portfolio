@@ -295,7 +295,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
 <!-- 05 PROJETOS -->
 <style>
 
-.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,30px)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,30px)}
 .pc{position:relative;display:grid;grid-template-rows:auto 1fr;border:2px solid var(--ink);border-radius:18px;overflow:hidden;background:#fff;box-shadow:8px 8px 0 var(--ink);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
 .pc:hover{box-shadow:14px 14px 0 var(--ink)}
 @media (hover:none){.pc:hover{transform:translate(-4px,-4px) rotate(-.6deg)}}
@@ -310,6 +310,19 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chips li{list-style:none;font:500 .68rem "IBM Plex Mono",monospace;padding:4px 10px;border:1.5px solid var(--ink);border-radius:99px}
 .go{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);transition:background .3s,color .3s,transform .4s var(--ease)}
 .pc:hover .go{background:var(--blue);color:#fff;transform:rotate(45deg)}
+.pc.vid .art{background:#000;cursor:pointer;display:block;width:100%;padding:0}
+.pc.vid .art video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s var(--ease),filter .4s}
+.pc.vid:hover .art video{transform:scale(1.05)}
+.pc.vid .art .playbig{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border:2px solid var(--ink);border-radius:99px;background:#fff;box-shadow:3px 3px 0 var(--ink);font:600 .72rem "IBM Plex Mono",monospace;color:var(--ink);transition:transform .25s var(--ease)}
+.pc.vid .art .playbig b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:.6rem}
+.pc.vid .art:hover .playbig{transform:translate(-2px,-2px)}
+#vbox{margin:auto;width:min(1100px,94vw);padding:0;border:3px solid var(--ink);border-radius:18px;background:var(--ink);box-shadow:10px 10px 0 var(--blue);overflow:hidden}
+#vbox::backdrop{background:rgba(17,17,17,.78);backdrop-filter:blur(4px)}
+#vbox[open]{animation:vin .45s var(--ease)}@keyframes vin{from{opacity:0;transform:translateY(24px) scale(.96)}}
+#vbox video{display:block;width:100%;aspect-ratio:1142/436;background:#000}
+#vbox header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px 10px 18px;color:var(--paper);font-weight:700}
+#vbox header button{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:2px solid var(--paper);color:var(--paper);font-size:1rem}
+#vbox header button:hover{background:var(--blue);border-color:var(--blue)}
 .eye{transform-origin:center;animation:blinkeye 4s infinite}
 @keyframes blinkeye{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 </style>
@@ -323,6 +336,10 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
     <article class="pc ink">
       <div class="art"><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g stroke="#e9e6df" stroke-width="1" opacity=".12"><path d="M0 50h400M0 100h400M0 150h400M80 0v200M160 0v200M240 0v200M320 0v200"/></g><g transform="translate(70 40)"><rect width="110" height="120" rx="8" fill="#e9e6df"/><rect x="130" y="16" width="110" height="120" rx="8" fill="#2b3bff"/><text x="14" y="58" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="40" fill="#111">ST</text><text x="146" y="74" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="28" fill="#fff">drag →</text></g></svg></div>
       <div class="body"><div class="row"><h3>Portfolio</h3><a class="go" href="https://github.com/southtelly-collab/portfolio" target="_blank" rel="noopener" aria-label="Ver o código do portfolio no GitHub">↗</a></div><p>Este site: uma faixa de pôsteres que você arrasta, feita em HTML, CSS e JavaScript puro.</p><ul class="chips"><li>HTML</li><li>CSS</li><li>JS</li></ul></div>
+    </article>
+    <article class="pc vid">
+      <button class="art" id="vopen" type="button" aria-label="Assistir a animação do Roblox com som"><video id="vprev" src="assets/roblox-animacao.mp4" poster="assets/roblox-animacao.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video><span class="playbig"><b>▶</b>assistir com som</span></button>
+      <div class="body"><div class="row"><h3>Animação</h3></div><p>Curta animado que eu fiz no Roblox Studio: um passeio pela cidade que termina dentro de um buraco negro.</p><ul class="chips"><li>ROBLOX STUDIO</li><li>ANIMAÇÃO</li></ul></div>
     </article>
   </div>
 </div><span class="big-n" aria-hidden="true">05</span></section>
@@ -386,6 +403,8 @@ footer.foot{position:absolute;left:clamp(20px,4vw,64px);right:clamp(20px,4vw,64p
 </div><footer class="foot"><span>© <span id="y"></span> South Telly</span><span>feito à mão, com café</span></footer></section>
 
 </div></main>
+
+<dialog id="vbox" aria-label="Animação no Roblox"><header><span>Animação no Roblox</span><button type="button" id="vclose" aria-label="Fechar vídeo">✕</button></header><video id="vfull" controls playsinline preload="none" poster="assets/roblox-animacao.jpg"><source src="assets/roblox-animacao.mp4" type="video/mp4"></video></dialog>
 
 <!-- COLAGEM: as peças grudam na prancheta quando o pôster entra -->
 <style>
@@ -465,7 +484,7 @@ view.addEventListener('click',e=>{if(moved>6){e.preventDefault();e.stopPropagati
 let wAcc=0,wLock=0;addEventListener('wheel',e=>{if(pageMQ.matches||loading)return;if(e.target.closest('textarea'))return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
   const now=performance.now();clearTimeout(wheelT);wheelT=setTimeout(()=>wAcc=0,180);if(now<wLock)return;wAcc+=d;
   if(Math.abs(wAcc)>=12){go(cur+(wAcc>0?1:-1));wAcc=0;wLock=now+650}},{passive:true});
-addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(snakeOn&&/^Arrow/.test(e.key))return;if(pageMQ.matches)return;
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||vbox.open)return;if(snakeOn&&/^Arrow/.test(e.key))return;if(pageMQ.matches)return;
   if(['ArrowRight','ArrowDown','PageDown'].includes(e.key)){e.preventDefault();go(cur+1)}if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
   if(e.key==='Home')go(0);if(e.key==='End')go(N-1)});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(+g.dataset.go)}});
@@ -575,6 +594,16 @@ audio.addEventListener('play',updatePlayState);
 audio.addEventListener('pause',updatePlayState);
 audio.addEventListener('ended',()=>{if(!audio.loop)changeTrack(ti+1,true)});
 showTrack(0);
+/* ---------- vídeo do Roblox ---------- */
+const vprev=$('#vprev'),vbox=$('#vbox'),vfull=$('#vfull');
+new IntersectionObserver(es=>{if(es[0].isIntersecting&&!vbox.open&&!reduce)vprev.play().catch(()=>{});else vprev.pause()},{threshold:.4}).observe(vprev);
+$('#vopen').onclick=()=>{vprev.pause();if(!audio.paused)pauseTrack();vbox.showModal();vfull.currentTime=0;vfull.play().catch(()=>{})};
+$('#vclose').onclick=()=>vbox.close();
+vbox.addEventListener('click',e=>{if(e.target===vbox)vbox.close()});
+vbox.addEventListener('close',()=>{vfull.pause();if(!reduce)vprev.play().catch(()=>{})});
+vfull.addEventListener('play',()=>{if(!audio.paused)pauseTrack()});
+audio.addEventListener('play',()=>{if(!vfull.paused)vfull.pause()});
+
 /* ---------- números ---------- */
 let counted=false;function countUp(){if(counted)return;counted=true;$$('[data-count]').forEach(el=>{const end=+el.dataset.count;let v=0;const s=()=>{v=Math.min(end,v+1);el.textContent=v;if(v<end)setTimeout(s,60)};setTimeout(s,500)})}
 
